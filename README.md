@@ -1,4 +1,4 @@
-![CheckMyLaptop, a laptop under a beam of light with a green scan line revealing its internal components and binary digits falling on either side.](docs/checkmylaptop-banner.webp)
+![CheckMyLaptop. A laptop floats above a pointed rock as sunlight streams through the roof of a desert cave. A spider crosses the sand below.](docs/checkmylaptop-banner.webp)
 
 Find out why a Windows laptop feels slow, takes longer to start, or runs out of battery sooner than it used to.
 
