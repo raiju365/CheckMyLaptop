@@ -41,7 +41,40 @@ Network counters reflect adapter statistics reported by Windows. The scan sends 
 
 ACPI thermal zones are firmware-defined and may have no direct mapping to the CPU or GPU. Windows protection statuses are local configuration observations. Defender can be passive on a device using another antivirus, and unavailable checks may require Administrator access or hardware support.
 
+## Startup and drive checks
+
+- Startup history reads up to ten records from Diagnostics-Performance event 100, newest first. A finding needs at least six valid records. The median of the latest three starts must exceed the earlier median by at least 15 seconds and be at least 1.5 times as long. Windows can omit this log. Updates, power state and startup tasks can affect these times.
+- Drive wear from 90% through 100% triggers a reminder to check the manufacturer's endurance estimate. Unknown and out-of-range values do not trigger it. Power-on hours and maximum temperature are historical counters. Each device decides what it exposes.
+- Other fixed volumes use the same low-space threshold as the Windows volume. Small recovery partitions without drive letters are outside this check.
+- During a scan, a read or write latency of at least 25 ms counts only when that direction is active and the combined average disk queue is at least one. The scan uses the same repetition threshold as the other performance findings. Recording separates individual disks.
+
+## Performance recording
+
+The recorder reads Windows Performance Data Helper (PDH) counters directly. It primes the query once, then samples at roughly one-second intervals without the other scan collectors running. The requested duration limits the number of samples. Slow queries may leave fewer samples. Check actual elapsed times in the output. Stopping early keeps completed samples. If a query fails after recording starts, the report marks the result as partial.
+
+All thresholds here are screening heuristics. A pattern must occur in at least 60% of the captured intervals and at least three intervals. Missing readings do not count toward a match. An occasional peak still appears in the timeline.
+
+| Pattern | Evidence in the same interval |
+| --- | --- |
+| High CPU | Total processor time reaches 90%. |
+| Localized CPU load | The busiest logical processor reaches 90% while total processor time stays below 70%. The busiest processor can change each second. |
+| Interrupt or deferred procedure load | Either total interrupt time or total DPC time reaches 10%. This cannot identify a driver. |
+| Busy GPU | The busiest engine reaches 95%. The recorder sums process use of a single engine on one adapter, caps that engine at 100%, then selects the busiest engine. |
+| High commit | Committed memory reaches 90% of the reported limit. |
+| Slow reads or writes | A single disk has at least 25 ms of average latency during active transfers in that direction and an average queue of at least one. Disk numbering is local to the recording. |
+
+### Reading the results
+
+- The JSON recording uses `kind: recording`, schema 1. It contains the actual sample offsets, summary statistics, per-disk readings, process peaks and findings. The separate health scan retains schema 2.
+- Process counters are matched by Windows instance name and PID across adjacent snapshots. Unmatched instances, Idle, System and the recorder itself are excluded. The app drops IDs before reporting. It groups remaining instances by name and divides CPU usage by the number of logical processors. It keeps the union of the five highest active groups for each of CPU, read rate, write rate, private bytes, handles and threads per sample. Short-lived processes may be missed. I/O includes nondisk traffic.
+- Network rates sum interfaces, including virtual interfaces. A transfer can appear on more than one interface. These rates are not a speed test.
+- CSV stores one numeric reading per row with elapsed time, scope, instance, metric, value and demo status. Display units are in the metric names. JSON also includes the GPU engine type.
+- The median, nearest-rank 95th percentile and peak use available measurements. Latency excludes inactive intervals. The comparison recomputes system statistics from two recording files of up to 32 MiB each. Each metric needs at least three readings covering at least 60% of each recording. Reports contain no unique machine identifier, so the operator must ensure both runs used the same machine. Differences are after minus before.
+- **Compare** in the desktop app uses a saved recording as the baseline and the current recording as the second run. Saving the report exports only the current run. To keep the comparison as text, run `py -3 -m checkmylaptop --compare before.json after.json > changes.txt`.
+
 ## Upstream references
+
+- [Windows Performance Data Helper](https://learn.microsoft.com/en-us/windows/win32/perfctrs/using-the-pdh-functions-to-consume-counter-data)
 
 - [Windows PowerCfg options](https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options)
 - [Storage reliability counters](https://learn.microsoft.com/en-us/powershell/module/storage/get-storagereliabilitycounter)
