@@ -7,6 +7,7 @@ from pathlib import Path
 
 from . import __version__
 from .collect import CONSENT_NOTICE, VERIFICATION_NOTICE, scan
+from .compare import compare, read_recording
 from .demo import snapshot
 from .recording import NOTICE, record, render_csv, render_recording
 from .report import build_report, render_text
@@ -24,8 +25,20 @@ def main(argv=None):
     parser.add_argument("--record", type=int, metavar="SECONDS",
                         help="Record local performance for 3 to 300 seconds instead of a full scan")
     parser.add_argument("--csv", type=Path, metavar="PATH", help="Save recording samples as CSV")
+    parser.add_argument("--compare", nargs=2, type=Path, metavar=("BEFORE", "AFTER"),
+                        help="Compare two saved performance JSON files offline")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
+    if args.compare:
+        if args.record is not None or args.csv or args.json or args.verify_windows or args.demo or args.allow:
+            parser.error("Use --compare on its own with two saved recordings.")
+        if sys.stdout is None:
+            parser.error("Use a terminal to compare reports.")
+        try:
+            print(compare(*(read_recording(file) for file in args.compare)), end="")
+        except (OSError, ValueError) as exc:
+            parser.exit(1, f"Could not compare recordings: {exc}\n")
+        return 0
     recording = args.record is not None
     if recording and not 3 <= args.record <= 300:
         parser.error("--record accepts 3 to 300 seconds.")
@@ -41,7 +54,7 @@ def main(argv=None):
         allowed = args.allow
         if not args.demo and not allowed:
             if sys.stdin is None or not sys.stdin.isatty() or sys.stdout is None:
-                parser.error("Live diagnostics require --allow. " + CONSENT_NOTICE)
+                parser.error("Live diagnostics require --allow. " + (NOTICE if recording else CONSENT_NOTICE))
             try:
                 notice = NOTICE if recording else CONSENT_NOTICE
                 if args.verify_windows:

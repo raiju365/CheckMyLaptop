@@ -47,3 +47,35 @@ assert capture["disks"], "No individual disks reported"
 assert "System measurements" in render_recording(capture)
 assert "logical_cpu" in render_csv(capture)
 print("Recorder coverage:", [key for key, stats in capture["metrics"].items() if stats])
+
+# Exercise the actual Tk event loop with synthetic data. Never save live runner data.
+import tempfile
+import time
+import tkinter as tk
+from unittest.mock import patch
+from checkmylaptop.gui import Application
+
+root = tk.Tk()
+root.withdraw()
+try:
+    app = Application(root, demo=True)
+    app.duration.current(0)
+    app.record_button.invoke()
+    deadline = time.monotonic() + 20
+    while app.report is None and time.monotonic() < deadline:
+        root.update()
+        time.sleep(0.02)
+    assert app.report and len(app.timeline.rows) == 15
+    app.timeline.slider.set(3)
+    app.timeline.refresh()
+    assert app.timeline.table.get_children()
+    with tempfile.TemporaryDirectory() as directory:
+        target = str(Path(directory) / "demo.json")
+        with patch("checkmylaptop.gui.filedialog.asksaveasfilename", return_value=target):
+            app.export()
+        with patch("checkmylaptop.gui.filedialog.askopenfilename", return_value=target):
+            app.compare_recording()
+        assert "Performance comparison" in app.text.get("1.0", "end")
+finally:
+    root.destroy()
+print("Desktop recording, export and offline comparison passed.")

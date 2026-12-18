@@ -47,7 +47,7 @@ def simulate(i):
     """Deterministic workload with intermittent pressure and a sustained single-core limit."""
     busy = i % 15 in range(3, 13)
     wave = round(4 * math.sin(i / 2), 2)
-    cores = {"0,0": 97 if busy else 28, "0,1": 42 + wave, "0,2": 22, "0,3": 18}
+    cores = {"0,0": round(96 + wave*0.8, 2) if busy else 28, "0,1": 42 + wave, "0,2": 22, "0,3": 18}
     read = 48 if busy else 2
     return {
         "logical_cpu_percent": cores, "busiest_cpu_percent": max(cores.values()),
@@ -63,6 +63,10 @@ def simulate(i):
              "read_mib_s": read, "write_mib_s": 1, "private_mib": 780 + i, "handles": 460, "threads": 16},
             {"name": "demo-browser", "instances": 6, "cpu_percent": 8, "read_mib_s": 0.1,
              "write_mib_s": 0.2, "private_mib": 1140, "handles": 1910, "threads": 80},
+            {"name": "demo-player", "instances": 2, "cpu_percent": 4, "read_mib_s": 1.5,
+             "write_mib_s": 0, "private_mib": 222, "handles": 364, "threads": 18},
+            {"name": "demo-editor", "instances": 1, "cpu_percent": 1, "read_mib_s": 0,
+             "write_mib_s": 0.6, "private_mib": 350, "handles": 201, "threads": 10},
         ],
     }
 
