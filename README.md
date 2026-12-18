@@ -1,14 +1,10 @@
-# CheckMyLaptop
+![CheckMyLaptop, a laptop under a beam of light with a green scan line revealing its internal components and binary digits falling on either side.](docs/checkmylaptop-banner.webp)
 
 Find out why a Windows laptop feels slow, takes longer to start, or runs out of battery sooner than it used to.
 
 **Scan laptop** checks hardware and Windows history. **Record performance** captures what happens while you repeat a slow task. You can save the results and compare two recordings without sending either one anywhere.
 
 [Get started](#get-started) | [Investigate a slowdown](#investigate-a-slowdown) | [How the checks work](docs/diagnostics.md) | [Panduan Bahasa Indonesia](docs/panduan-id.md)
-
-![Performance timeline in demo mode showing the busiest logical processor and the process groups active at the selected time](docs/performance-timeline.png)
-
-*In this demo, one logical processor reaches 94% while the overall CPU load is below 50%. Select a point on the graph to see which apps were busy at that moment.*
 
 ## Get started
 
