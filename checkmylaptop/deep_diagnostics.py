@@ -111,6 +111,9 @@ def render_details(measurements):
     if modules:
         capacities = [f"{row['capacity_bytes'] / GIB:.1f} GiB" for row in modules if row.get("capacity_bytes")]
         show("Detected memory modules", ", ".join(capacities) or len(modules))
+        for index, row in enumerate(modules, 1):
+            if row.get("configured_mts"):
+                show(f"Module {index} configured speed", f"{row['configured_mts']} MT/s")
     power = platform.get("power") or {}
     show("AC line", power.get("ac"))
     show("Battery charge status", power.get("battery_status"))
@@ -124,6 +127,18 @@ def render_details(measurements):
         for row in drivers:
             if row.get("error_code") not in {None, 0, 22} and row.get("version"):
                 show(row.get("name") or "Device", f"driver {row['version']} · code {row['error_code']}")
+
+    boots = details.get("windows_health", {}).get("boots") or []
+    if boots:
+        lines.append("  Windows startup history (latest first, UTC)")
+        for boot in boots:
+            parts = [f"total {boot['BootTime']/1000:.1f} s"]
+            for key, name in (("MainPathBootTime", "main"), ("BootPostBootTime", "post-boot")):
+                if boot.get(key) is not None:
+                    parts.append(f"{name} {boot[key]/1000:.1f} s")
+            if boot.get("BootNumStartupApps") is not None:
+                parts.append(f"{boot['BootNumStartupApps']} startup apps")
+            show("  " + boot["time"], ", ".join(parts))
 
     page_file = details.get("windows_health", {}).get("page_file") or {}
     show("Automatic page-file management", page_file.get("managed"))

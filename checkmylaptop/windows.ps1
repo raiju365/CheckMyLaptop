@@ -64,6 +64,8 @@ function Get-StorageData {
             bus = [string]$disk.BusType
             operational = @($disk.OperationalStatus | ForEach-Object { [string]$_ })
             counter_source = $(if ($null -ne $counter) { $source })
+            power_on_hours = $counter.PowerOnHours
+            temperature_max = $counter.TemperatureMax
             temperature = $counter.Temperature
             wear = $counter.Wear
             read_uncorrected = $counter.ReadErrorsUncorrected
@@ -149,6 +151,8 @@ function Get-InventoryData {
         os = $os.Caption
         build = $os.BuildNumber
         memory_bytes = $computer.TotalPhysicalMemory
+        cpu_topology = @(Get-CimInstance Win32_Processor -Property NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed |
+            ForEach-Object { @{ cores = $_.NumberOfCores; threads = $_.NumberOfLogicalProcessors; max_mhz = $_.MaxClockSpeed } })
         cpu = $cpu
         gpu = $gpu
         devices = $deviceIssues
@@ -287,8 +291,28 @@ function Get-PlatformData {
     }
 }
 
+function Get-BootHistory {
+    $query = @{LogName = 'Microsoft-Windows-Diagnostics-Performance/Operational'; Id = 100}
+    foreach ($entry in Get-WinEvent -FilterHashtable $query -MaxEvents 10) {
+        [xml]$xml = $entry.ToXml()
+        $row = [ordered]@{time = $entry.TimeCreated.ToUniversalTime().ToString('o')}
+        foreach ($field in @('BootTime','MainPathBootTime','BootPostBootTime','BootNumStartupApps')) {
+            $node = $xml.SelectSingleNode("//*[local-name()='Data' and @Name='$field']")
+            $value = 0L
+            if ($null -ne $node -and [long]::TryParse($node.InnerText,[ref]$value) -and $value -ge 0) {
+                $row[$field] = $value
+            }
+        }
+        if ($row.BootTime -gt 0) { $row }
+    }
+}
+
 function Get-WindowsHealthData {
     [ordered]@{
+        boots = Read-DiagnosticQuery {
+            $history = @(Get-BootHistory)
+            if ($history.Count) { ,$history }
+        }
         reboot = Read-DiagnosticQuery {
             @{
                 component_servicing = Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending'

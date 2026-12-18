@@ -34,3 +34,16 @@ assert details["volumes"]["volumes"], "No fixed volumes returned."
 assert details["drivers"]["devices"], "No present device records returned."
 assert details["platform"]["firmware"], "No firmware data returned."
 assert details["windows_health"]["reboot"] is not None, "No servicing reboot data returned."
+
+# Exercise PDH array layout and process joins on Windows, even without GPU drivers.
+from checkmylaptop.recording import record, render_recording, render_csv
+
+capture = record(4, allow=True)
+assert len(capture["samples"]) >= 3, "Missing intervals"
+assert all(0 <= row["cpu_percent"] <= 100 and row["available_mib"] > 0
+           and row["logical_cpu_percent"] for row in capture["samples"]), "Invalid CPU or RAM data"
+assert capture["process_peaks"]["private_mib"], "No matching process samples"
+assert capture["disks"], "No individual disks reported"
+assert "System measurements" in render_recording(capture)
+assert "logical_cpu" in render_csv(capture)
+print("Recorder coverage:", [key for key, stats in capture["metrics"].items() if stats])

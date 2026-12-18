@@ -30,14 +30,14 @@ DETAIL_SECTIONS = {
     "drivers": {"devices": "Present devices and driver packages"},
     "platform": {"firmware": "BIOS and boot time", "memory": "Memory modules",
                  "power": "AC and battery status", "thermal": "ACPI thermal zones"},
-    "windows_health": {"reboot": "Servicing reboot indicators", "page_file": "Page-file usage",
+    "windows_health": {"boots": "Recent startup times", "reboot": "Servicing reboot indicators", "page_file": "Page-file usage",
                        "component_store": "Previously recorded component-store health"},
     "protection": {"secure_boot": "Secure Boot", "tpm": "TPM", "firewall": "Windows Firewall",
                    "defender": "Microsoft Defender", "encryption": "System-volume encryption"},
 }
 CONSENT_NOTICE = (
     "CheckMyLaptop will read local hardware, drivers, Windows events, running process names, "
-    "network status and Windows protection settings. It will use the permissions of the current "
+    "boot history, network status and Windows protection settings. It will use the permissions of the current "
     "Windows session. Reports stay local and are only saved when you choose to export. "
     "The scan makes no repairs or network probes. Windows may write a servicing log."
 )

@@ -56,6 +56,14 @@ def snapshot() -> dict:
                 ]},
                 "disk_map": {"state": "checked", "data": [{"drive": "C:", "disk": 0}]},
             }},
+            "windows_health": {"state": "checked", "data": {
+                "boots": {"state": "checked", "data": [
+                    {"time": (now - timedelta(days=i)).isoformat(), "BootTime": ms,
+                     "MainPathBootTime": 18000, "BootPostBootTime": ms - 18000,
+                     "BootNumStartupApps": 12 if i < 3 else 6}
+                    for i, ms in enumerate([54000, 55000, 53000, 28000, 30000, 32000])
+                ]},
+            }},
             "platform": {"state": "checked", "data": {
                 "firmware": {"state": "checked", "data": {"version": "Demo 1.0"}},
                 "memory": {"state": "checked", "data": [{"capacity_bytes": 8 * 1024**3}]},

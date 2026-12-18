@@ -1,6 +1,7 @@
 """Turn collected evidence into conservative, explainable findings."""
 
 from datetime import datetime, timedelta
+from statistics import median
 
 from .performance import GIB, summarize_performance
 from .deep_diagnostics import component_health, detail_data
@@ -86,6 +87,11 @@ def diagnose(report: dict, performance: dict | None = None) -> list[dict]:
                 evidence.append(f"{retries} I/O retries in this boot reference the same Windows disk number.")
             add("storage_health", "high", "Storage needs attention", evidence,
                 "Back up important files, then run the manufacturer's storage diagnostic.", disk=disk["number"])
+        wear = disk.get("wear")
+        if wear is not None and 90 <= wear <= 100:
+            add("drive_wear", "attention", "Drive reports high wear",
+                [f"{label} reports {wear}% of its rated wear limit used."],
+                "Keep a current backup and confirm remaining endurance in the drive maker's utility.")
     if events["storage"]:
         add("storage_events", "attention", "Windows recorded storage interruptions",
             [f"{len(events['storage'])} selected storage events in the last 14 days."],
@@ -152,6 +158,25 @@ def diagnose(report: dict, performance: dict | None = None) -> list[dict]:
         add("disk_activity", "attention", "Sustained disk queue during the scan", evidence,
             "Sort Task Manager by Disk and check for a background workload. Review any separate storage findings.")
 
+    for direction in ("read", "write"):
+        slow = [row for row in perf.get("samples", [])
+                if (row.get(f"disk_{direction}_latency_ms") or 0) >= 25
+                and (row.get(f"disk_{direction}_bytes_sec") or 0) > 0
+                and (row.get("disk_queue") or 0) >= 1]
+        if len(slow) >= needed:
+            add(f"disk_{direction}_latency", "attention", f"Slow disk {direction}s with queued work",
+                [f"At least 25 ms per {direction} and a queue of one or more in {len(slow)}/{sample_count} samples."],
+                "Record performance to isolate the drive and workload. Latency alone cannot confirm a failing disk.")
+
+    boots = detail_data(report["sections"], "windows_health", "boots") or []
+    if len(boots) >= 6:
+        recent = median(b["BootTime"] for b in boots[:3]) / 1000
+        baseline = median(b["BootTime"] for b in boots[3:]) / 1000
+        if baseline > 0 and recent >= max(baseline * 1.5, baseline + 15):
+            add("boot_regression", "attention", "Recent Windows starts took longer",
+                [f"Median of latest 3 starts: {recent:.1f} s. Previous {len(boots)-3} starts: {baseline:.1f} s."],
+                "Compare the main and post-boot times below. Check recent updates and startup apps, then repeat after a normal restart.")
+
     display_near_crashes = nearby_events(events["display"], events["crash"])
     if display_near_crashes:
         add("graphics_crash_timing", "attention", "Graphics recovery occurred near a system crash",
@@ -198,6 +223,12 @@ def diagnose(report: dict, performance: dict | None = None) -> list[dict]:
             add("volume_dirty", "attention", "Windows marked a file system dirty",
                 [f"Volume {row['drive']} has its dirty flag set."],
                 "Back up important files and check the volume with Windows Error checking.")
+        total, available = row.get("size_bytes"), row.get("free_bytes")
+        if (row.get("drive") != perf.get("system_drive") and total and available is not None
+                and available < min(total * 0.10, 15 * GIB)):
+            add("volume_space", "attention", "Low space on a fixed volume",
+                [f"{row['drive']} has {available / GIB:.1f} GiB free."],
+                "Review this volume in Storage settings before copying large files.")
     health, verified = component_health(sections)
     if health in {"Repairable", "NonRepairable"}:
         source = "Component-store verification" if verified else "Windows servicing health record"

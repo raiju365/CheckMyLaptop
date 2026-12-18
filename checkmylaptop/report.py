@@ -83,6 +83,11 @@ def build_report(snapshot: dict, *, demo: bool = False) -> dict:
     for key, label in (("cpu", "Processor"), ("gpu", "Graphics")):
         if inventory.get(key):
             overview[label] = ", ".join(inventory[key])
+    for index, cpu in enumerate(inventory.get("cpu_topology", []), 1):
+        if cpu.get("cores") and cpu.get("threads"):
+            overview[f"CPU {index} layout"] = f"{cpu['cores']} cores, {cpu['threads']} logical processors"
+            if cpu.get("max_mhz"):
+                overview[f"CPU {index} layout"] += f", reported maximum {cpu['max_mhz']} MHz"
     if inventory.get("memory_bytes"):
         overview["Installed RAM"] = f"{inventory['memory_bytes'] / 1024**3:.1f} GiB"
     perf = sections.get("performance", {}).get("data", {})
@@ -197,6 +202,8 @@ def render_text(report: dict) -> str:
         for row in measurements["storage"]:
             lines.append(f"  Disk {row['number']} · {row.get('model') or 'Unknown model'} "
                          f"· Windows status: {row.get('health') or 'Unknown'}")
+            if row.get("size"):
+                lines.append(f"    Capacity: {row['size'] / GIB:.1f} GiB ({row.get('bus') or 'unknown bus'})")
             if row.get("counter_source"):
                 lines.append(f"    Counter source: {row['counter_source']}")
             if not any(row.get(key) is not None for key in
@@ -204,9 +211,10 @@ def render_text(report: dict) -> str:
                 lines.append("    Device reliability counters unavailable.")
             for key, label in (("read_uncorrected", "Uncorrected read errors"),
                                ("write_uncorrected", "Uncorrected write errors"),
-                               ("wear", "Reported wear"), ("temperature", "Drive temperature")):
+                               ("wear", "Reported wear"), ("temperature", "Drive temperature"),
+                               ("temperature_max", "Maximum recorded temperature"), ("power_on_hours", "Power-on hours")):
                 if row.get(key) is not None:
-                    unit = {"wear": "%", "temperature": " °C"}.get(key, "")
+                    unit = {"wear": "%", "temperature": " °C", "temperature_max": " °C"}.get(key, "")
                     lines.append(f"    {label}: {row[key]}{unit}")
     if measurements.get("network"):
         lines.extend(["", "Network adapter measurements"])

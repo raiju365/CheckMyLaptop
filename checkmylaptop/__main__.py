@@ -8,6 +8,7 @@ from pathlib import Path
 from . import __version__
 from .collect import CONSENT_NOTICE, VERIFICATION_NOTICE, scan
 from .demo import snapshot
+from .recording import NOTICE, record, render_csv, render_recording
 from .report import build_report, render_text
 
 
@@ -20,17 +21,29 @@ def main(argv=None):
     parser.add_argument("--verify-windows", action="store_true",
                         help="Also verify the Windows component store (Administrator, up to 15 minutes)")
     parser.add_argument("--json", type=Path, metavar="PATH", help="Export a report as JSON")
+    parser.add_argument("--record", type=int, metavar="SECONDS",
+                        help="Record local performance for 3 to 300 seconds instead of a full scan")
+    parser.add_argument("--csv", type=Path, metavar="PATH", help="Save recording samples as CSV")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
+    recording = args.record is not None
+    if recording and not 3 <= args.record <= 300:
+        parser.error("--record accepts 3 to 300 seconds.")
+    if recording and args.verify_windows:
+        parser.error("Use --verify-windows separately from --record.")
+    if args.csv and not recording:
+        parser.error("--csv requires --record SECONDS.")
+    if args.csv and args.json and args.csv.resolve() == args.json.resolve():
+        parser.error("Choose separate JSON and CSV paths.")
     if not args.demo and sys.platform != "win32":
         parser.error("Live scans require Windows. Try --demo --cli.")
-    if args.cli or args.json:
+    if args.cli or args.json or recording:
         allowed = args.allow
         if not args.demo and not allowed:
             if sys.stdin is None or not sys.stdin.isatty() or sys.stdout is None:
                 parser.error("Live diagnostics require --allow. " + CONSENT_NOTICE)
             try:
-                notice = CONSENT_NOTICE
+                notice = NOTICE if recording else CONSENT_NOTICE
                 if args.verify_windows:
                     notice += " " + VERIFICATION_NOTICE
                 allowed = input(f"{notice}\nType ALLOW to start: ").strip().upper() == "ALLOW"
@@ -38,15 +51,25 @@ def main(argv=None):
                 allowed = False
             if not allowed:
                 parser.exit(1, "Scan canceled.\n")
-        data = snapshot() if args.demo else scan(allow=allowed, verify_windows=args.verify_windows)
-        report = build_report(data, demo=args.demo)
-        if args.json:
+        if recording:
             try:
-                args.json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+                if not args.demo and sys.stderr is not None:
+                    print(f"Recording for {args.record} seconds. Reproduce the slowdown now.", file=sys.stderr)
+                report = record(args.record, allow=allowed, demo=args.demo)
             except OSError as exc:
-                parser.exit(1, f"Could not write report: {exc}\n")
+                parser.exit(1, f"Could not record performance: {exc}\n")
+        else:
+            data = snapshot() if args.demo else scan(allow=allowed, verify_windows=args.verify_windows)
+            report = build_report(data, demo=args.demo)
+        try:
+            if args.json:
+                args.json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+            if args.csv:
+                args.csv.write_text(render_csv(report), encoding="utf-8-sig", newline="")
+        except OSError as exc:
+            parser.exit(1, f"Could not write report: {exc}\n")
         if sys.stdout is not None:
-            output = render_text(report)
+            output = render_recording(report) if recording else render_text(report)
             encoding = sys.stdout.encoding or "utf-8"
             print(output.encode(encoding, errors="replace").decode(encoding), end="")
         return 0
