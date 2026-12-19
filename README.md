@@ -1,4 +1,4 @@
-![CheckMyLaptop. Sunlight falls through a tall, dark cave onto a laptop floating above a flat-topped black boulder. Moss lines the walls, and a spider crosses the pale sand.](docs/checkmylaptop-banner.webp)
+![CheckMyLaptop. Beetles fly toward a laptop hovering above a black boulder in a sunlit cave. Red and blue glitches streak across the screen.](docs/checkmylaptop-banner.webp)
 
 Find out why a Windows laptop feels slow, takes longer to start, or runs out of battery sooner than it used to.
 
