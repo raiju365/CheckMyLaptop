@@ -1,4 +1,4 @@
-![CheckMyLaptop. Beetles fly toward a laptop hovering above a black boulder in a sunlit cave. Red and blue glitches streak across the screen.](docs/checkmylaptop-banner.webp)
+![Beetles fly toward a laptop resting on a broad black boulder in a sunlit cave. The screen shows CheckMyLaptop between bands of red and blue glitches.](docs/checkmylaptop-banner.webp)
 
 Find out why a Windows laptop feels slow, takes longer to start, or runs out of battery sooner than it used to.
 
