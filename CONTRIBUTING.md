@@ -13,7 +13,7 @@ Push-Location native/performance
 go build -trimpath -o ../../build/checkmylaptop-performance.exe .
 Pop-Location
 py -3.12 -m pip install -r requirements-build.txt
-py -3.12 -m PyInstaller --clean --noconfirm --onedir --windowed --name CheckMyLaptop --add-data "checkmylaptop/windows.ps1;checkmylaptop" --add-binary "build/checkmylaptop-performance.exe;checkmylaptop" run_checkmylaptop.py
+py -3.12 -m PyInstaller --clean --noconfirm --onedir --windowed --name CheckMyLaptop --collect-data checkmylaptop --add-binary "build/checkmylaptop-performance.exe;checkmylaptop" run_checkmylaptop.py
 ```
 
 Launch `dist/CheckMyLaptop/CheckMyLaptop.exe` and verify a live scan and export on a Windows laptop before sharing a build. Push a matching version tag to build a release asset. The workflow packages the whole application folder in a ZIP and uploads it to a GitHub draft release for review.

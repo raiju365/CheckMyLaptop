@@ -1,0 +1,17 @@
+<noscript>Enable JavaScript to explore this local recording. Findings are listed below.</noscript>
+<section id="timeline" hidden>
+  <div class="line">
+    <select id="metric" aria-label="Timeline measurement"></select>
+    <button id="peak">Jump to peak</button>
+  </div>
+  <div id="stats"></div>
+  <canvas id="plot" height="200" aria-label="Measurement over time. Use the slider below to inspect each sample."></canvas>
+  <input type="range" min="0" step="1" id="seek" aria-label="Selected sample">
+  <div class="line"><output id="reading" for="seek metric"></output><span id="coverage"></span></div>
+  <div class="line">
+    <h2>Process groups</h2>
+    <select id="sort" aria-label="Rank processes by"></select>
+  </div>
+  <div id="groups"></div>
+  <p id="note"></p>
+</section>

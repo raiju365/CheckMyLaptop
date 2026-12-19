@@ -9,6 +9,7 @@ from . import __version__
 from .collect import CONSENT_NOTICE, VERIFICATION_NOTICE, scan
 from .compare import compare, read_recording
 from .demo import snapshot
+from .html_report import render_html
 from .recording import NOTICE, record, render_csv, render_recording
 from .report import build_report, render_text
 
@@ -22,6 +23,9 @@ def main(argv=None):
     parser.add_argument("--verify-windows", action="store_true",
                         help="Also verify the Windows component store (Administrator, up to 15 minutes)")
     parser.add_argument("--json", type=Path, metavar="PATH", help="Export a report as JSON")
+    parser.add_argument("--html", type=Path, metavar="PATH", help="Save a standalone offline HTML report")
+    parser.add_argument("--hide-apps", action="store_true",
+                        help="Replace app names with aliases in the HTML recording only")
     parser.add_argument("--record", type=int, metavar="SECONDS",
                         help="Record local performance for 3 to 300 seconds instead of a full scan")
     parser.add_argument("--csv", type=Path, metavar="PATH", help="Save recording samples as CSV")
@@ -29,8 +33,10 @@ def main(argv=None):
                         help="Compare two saved performance JSON files offline")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
+    if args.hide_apps and (not args.html or args.record is None):
+        parser.error("--hide-apps requires --html and --record.")
     if args.compare:
-        if args.record is not None or args.csv or args.json or args.verify_windows or args.demo or args.allow:
+        if args.record is not None or args.csv or args.json or args.html or args.verify_windows or args.demo or args.allow:
             parser.error("Use --compare on its own with two saved recordings.")
         if sys.stdout is None:
             parser.error("Use a terminal to compare reports.")
@@ -46,11 +52,12 @@ def main(argv=None):
         parser.error("Use --verify-windows separately from --record.")
     if args.csv and not recording:
         parser.error("--csv requires --record SECONDS.")
-    if args.csv and args.json and args.csv.resolve() == args.json.resolve():
-        parser.error("Choose separate JSON and CSV paths.")
+    paths = [path.resolve() for path in (args.csv, args.json, args.html) if path]
+    if len(paths) != len(set(paths)):
+        parser.error("Choose separate HTML, JSON and CSV paths.")
     if not args.demo and sys.platform != "win32":
         parser.error("Live scans require Windows. Try --demo --cli.")
-    if args.cli or args.json or recording:
+    if args.cli or args.json or args.html or recording:
         allowed = args.allow
         if not args.demo and not allowed:
             if sys.stdin is None or not sys.stdin.isatty() or sys.stdout is None:
@@ -75,6 +82,8 @@ def main(argv=None):
             data = snapshot() if args.demo else scan(allow=allowed, verify_windows=args.verify_windows)
             report = build_report(data, demo=args.demo)
         try:
+            if args.html:
+                args.html.write_text(render_html(report, hide_apps=args.hide_apps), encoding="utf-8")
             if args.json:
                 args.json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
             if args.csv:

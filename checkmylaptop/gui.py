@@ -10,6 +10,7 @@ from tkinter import filedialog, messagebox, ttk
 from .collect import CONSENT_NOTICE, VERIFICATION_NOTICE, scan
 from .compare import compare, read_recording
 from .demo import snapshot
+from .html_report import render_html
 from .recording import DURATIONS, NOTICE, record, render_csv, render_recording
 from .timeline import Timeline
 from .report import build_report, render_text
@@ -53,7 +54,8 @@ class Application:
         heading = ttk.Frame(shell, style="Shell.TFrame")
         heading.pack(fill="x", pady=(0, 14))
         ttk.Label(heading, text="CheckMyLaptop", style="Title.TLabel").pack(side="left")
-        ttk.Label(heading, text="Simulated data" if demo else "Local Windows diagnostics",
+        self.mode = tk.StringVar(value="Simulated data" if demo else "Local Windows diagnostics")
+        ttk.Label(heading, textvariable=self.mode,
                   style="Body.TLabel").pack(side="right")
 
         actions = ttk.Frame(shell, style="Shell.TFrame")
@@ -72,19 +74,24 @@ class Application:
         self.stop_button = ttk.Button(actions, text="Stop", state="disabled", command=self.stop.set,
                                       padding=(10, 8))
         self.stop_button.pack(side="left", padx=8)
-        self.export_button = ttk.Button(actions, text="Save report", command=self.export,
+        self.sample_button = ttk.Button(actions, text="Try sample", command=self.sample,
+                                        padding=(10, 8))
+        self.sample_button.pack(side="right")
+        outputs = ttk.Frame(shell, style="Shell.TFrame")
+        outputs.pack(fill="x", pady=(0, 8))
+        self.export_button = ttk.Button(outputs, text="Save report", command=self.export,
                                         state="disabled", padding=(10, 8))
         self.export_button.pack(side="right")
-        self.compare_button = ttk.Button(actions, text="Compare", state="disabled",
+        self.compare_button = ttk.Button(outputs, text="Compare", state="disabled",
                                          command=self.compare_recording, padding=(10, 8))
         self.compare_button.pack(side="right", padx=(0, 8))
         self.verify = tk.BooleanVar(value=verify_windows)
         if not demo:
             self.verify_option = ttk.Checkbutton(
-                shell, text="Verify Windows components (run as administrator · up to 15 min)",
+                outputs, text="Verify Windows components (admin · up to 15 min)",
                 variable=self.verify,
             )
-            self.verify_option.pack(anchor="w", pady=(0, 8))
+            self.verify_option.pack(side="left")
 
         self.status = tk.StringVar(value="Simulated data" if demo else "Ready to scan · runs locally")
         ttk.Label(shell, textvariable=self.status, style="Body.TLabel").pack(anchor="w", pady=(0, 8))
@@ -111,7 +118,10 @@ class Application:
         self.text.tag_configure("high", foreground="#a72321", font=("Segoe UI", 11, "bold"))
         self.text.tag_configure("attention", foreground="#864b00", font=("Segoe UI", 11, "bold"))
         self.text.tag_configure("info", foreground="#22507a", font=("Segoe UI", 11, "bold"))
-        self.show("Check the whole laptop\n"
+        self.show("Explore a sample recording\n"
+                  "Select Try sample to inspect a simulated slowdown without reading your laptop. "
+                  "Choose Save report to keep an interactive HTML copy.\n\n"
+                  "Check the whole laptop\n"
                   "Choose Scan laptop to review hardware, battery wear, boot history and Windows reliability.\n\n"
                   "Investigate a slowdown\n"
                   "Choose a duration, select Record performance and repeat the slow task. "
@@ -134,17 +144,41 @@ class Application:
 
     def busy(self, value):
         state = "disabled" if value else "normal"
+        self.sample_button.configure(state=state)
         self.scan_button.configure(state=state)
         self.record_button.configure(state=state)
         self.duration.configure(state="disabled" if value else "readonly")
         if not self.demo:
             self.verify_option.configure(state=state)
         if value:
+            self.mode.set("Simulated data" if self.demo else "Local Windows diagnostics")
             self.compare_button.configure(state="disabled")
             self.export_button.configure(state="disabled")
             self.report = None
         else:
             self.stop_button.configure(state="disabled")
+
+    def sample(self):
+        # A synthetic recording never changes consent or the mode of subsequent scans.
+        preview = record(30, demo=True)
+        self.timeline.reset()
+        self.tabs.tab(self.timeline, state="normal")
+        self.tabs.select(self.timeline)
+        for row in preview["samples"]:
+            self.timeline.append(row)
+        self.timeline.metric.set("Busiest logical CPU (%)")
+        self.timeline.jump_to_peak()
+        self.finish_recording(preview)
+
+    def finish_recording(self, report):
+        self.report = report
+        self.mode.set("Simulated data" if report["demo"] else "Local Windows diagnostics")
+        self.show(render_recording(report))
+        self.compare_button.configure(state="normal")
+        self.export_button.configure(state="normal")
+        state = "Partial recording" if report["error"] or report["stopped"] else "Recording complete"
+        prefix = "Simulated data · " if report["demo"] else ""
+        self.status.set(prefix + state + " · Select a point or save an interactive HTML report.")
 
     def start_recording(self):
         if not self.demo and not messagebox.askyesno(
@@ -225,12 +259,7 @@ class Application:
                 self.progress.pack_forget()
                 self.busy(False)
                 if kind == "recording":
-                    self.report = value
-                    self.show(render_recording(value))
-                    self.compare_button.configure(state="normal")
-                    state = "Partial recording" if value["error"] or value["stopped"] else "Recording complete"
-                    self.status.set(state + "    Open Report for the summary or move the slider to inspect a sample.")
-                    self.export_button.configure(state="normal")
+                    self.finish_recording(value)
                 elif kind == "report":
                     self.report = value
                     self.show(render_text(value))
@@ -261,19 +290,31 @@ class Application:
 
     def export(self):
         recording = self.report.get("kind") == "recording"
-        types = [("Text report", "*.txt"), ("JSON report", "*.json")]
+        types = [("Interactive report", "*.html"), ("Text report", "*.txt"), ("JSON report", "*.json")]
         if recording:
             types.append(("CSV samples", "*.csv"))
         destination = filedialog.asksaveasfilename(
-            title="Save diagnostic report", defaultextension=".txt",
-            initialfile="checkmylaptop-recording.txt" if recording else "checkmylaptop-report.txt",
+            title="Save diagnostic report", defaultextension=".html",
+            initialfile="checkmylaptop-recording" if recording else "checkmylaptop-report",
             filetypes=types,
         )
         if not destination:
             return
         path = Path(destination)
         suffix = path.suffix.lower()
-        if suffix == ".json":
+        if suffix == ".html":
+            hide = False
+            if recording and not self.report["demo"]:
+                choice = messagebox.askyesnocancel(
+                    "Hide application names?",
+                    "Replace app names with labels like App 01 in this HTML copy? "
+                    "Other measurements and the recording time will remain visible.",
+                    parent=self.root, default=messagebox.YES)
+                if choice is None:
+                    return
+                hide = choice
+            content = render_html(self.report, hide_apps=hide)
+        elif suffix == ".json":
             content = json.dumps(self.report, ensure_ascii=False, indent=2) + "\n"
         elif suffix == ".csv" and recording:
             content = render_csv(self.report)
@@ -287,7 +328,7 @@ class Application:
         except OSError as exc:
             messagebox.showerror("Could not save the report", str(exc))
         else:
-            self.status.set("Report saved")
+            self.status.set(("Simulated data · " if self.report["demo"] else "") + "Report saved")
 
 
 def run(*, demo=False, verify_windows=False):

@@ -18,7 +18,9 @@ class Timeline(ttk.Frame):
         self.metric.pack(side="left")
         self.metric.bind("<<ComboboxSelected>>", self.refresh)
         self.current = ttk.Label(top, font=("Segoe UI", 11, "bold"))
-        self.current.pack(side="right")
+        ttk.Button(top, text="Jump to peak", command=self.jump_to_peak,
+                   padding=(8, 5)).pack(side="right")
+        self.current.pack(side="right", padx=8)
         self.graph = tk.Canvas(self, height=130, background="#ffffff", highlightthickness=0,
                                cursor="crosshair")
         self.graph.pack(fill="both", expand=True, pady=(12, 0))
@@ -77,6 +79,15 @@ class Timeline(ttk.Frame):
         if kind == "disk":
             return next((d.get(key) for d in row["disks"] if d["number"] == identifier), None)
         return row.get(key)
+
+    def jump_to_peak(self):
+        readings = [self.value(row) for row in self.rows]
+        available = [i for i, value in enumerate(readings) if value is not None]
+        if available:
+            self.slider.set(max(available, key=readings.__getitem__))
+            self.refresh()
+        elif self.rows:
+            self.current.configure(text="No readings")
 
     def seek(self, event):
         if not self.rows:

@@ -76,6 +76,13 @@ try:
         with patch("checkmylaptop.gui.filedialog.askopenfilename", return_value=target):
             app.compare_recording()
         assert "Performance comparison" in app.text.get("1.0", "end")
+        app.sample_button.invoke()
+        root.update()
+        assert app.report["demo"] and app.timeline.slider.get() == 3
+        target_html = Path(directory) / "sample.html"
+        with patch("checkmylaptop.gui.filedialog.asksaveasfilename", return_value=str(target_html)):
+            app.export()
+        assert "Simulated data" in target_html.read_text(encoding="utf-8")
 finally:
     root.destroy()
 print("Desktop recording, export and offline comparison passed.")
