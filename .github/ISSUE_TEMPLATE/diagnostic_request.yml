@@ -1,0 +1,27 @@
+name: Request a diagnostic check
+description: Suggest a laptop symptom or Windows measurement to investigate.
+title: "[Diagnostic] "
+body:
+  - type: textarea
+    id: symptom
+    attributes:
+      label: What does the laptop do?
+      description: Include the workload, how often the problem occurs, and what you already tried.
+      placeholder: When I resume from sleep, the laptop runs slowly until I unplug the dock.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Which reading would help?
+      description: A Windows counter, event ID, or public documentation link is helpful if you know one.
+  - type: textarea
+    id: action
+    attributes:
+      label: What would you do with the result?
+      description: Describe the next step the reading would help you choose.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: This issue is public. Please leave out device identifiers, account names, raw event logs, and full diagnostic reports.

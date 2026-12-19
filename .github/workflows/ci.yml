@@ -34,3 +34,8 @@ jobs:
       - name: Smoke-test Windows collectors
         if: runner.os == 'Windows'
         run: python tests/windows_smoke.py --require-native
+      - name: Check offline reports in Chrome
+        if: runner.os == 'Linux'
+        run: |
+          python -m pip install playwright==1.55.0
+          python tests/browser_smoke.py
