@@ -1,13 +1,18 @@
 ![CheckMyLaptop](docs/checkmylaptop-banner.webp)
 
 <p align="center">
-  <strong>Windows laptop diagnostics</strong><br>
-  Check battery and drive health, trace slowdowns, and compare runs. Your data stays local.
+  <strong>Find out why your Windows laptop slowed down.</strong><br>
+  Check battery wear and drive health. Trace slowdowns on a timeline. Your data stays local.
+</p>
+
+<p align="center">
+  <a href="https://github.com/raiju365/CheckMyLaptop/releases/latest/download/CheckMyLaptop-Windows-x64.zip"><strong>Windows x64 ZIP</strong></a> ·
+  <a href="docs/recording-guide.md"><strong>Sample report</strong></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/raiju365/CheckMyLaptop/actions/workflows/ci.yml"><img src="https://github.com/raiju365/CheckMyLaptop/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI on Windows and Linux"></a>
-  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.11%2B-3572a5" alt="Python 3.11 or newer"></a>
+  <a href="https://github.com/raiju365/CheckMyLaptop/releases/latest"><img src="https://img.shields.io/github/v/release/raiju365/CheckMyLaptop?color=3572a5" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-59636e" alt="MIT license"></a>
 </p>
 
@@ -21,11 +26,27 @@
 
 ## Get started
 
-1. On Windows 11, install [Python 3.11 or newer](https://www.python.org/downloads/windows/) with Tcl/Tk. No extra Python packages are required.
-2. [Download the source ZIP](https://github.com/raiju365/CheckMyLaptop/archive/refs/heads/main.zip), extract it, and double-click **CheckMyLaptop.cmd**.
-3. Choose **Scan laptop** for a health check or **Record performance** to capture a slowdown. Both ask for permission before reading live data.
+1. **Download** the [Windows 11 x64 ZIP](https://github.com/raiju365/CheckMyLaptop/releases/latest/download/CheckMyLaptop-Windows-x64.zip) and extract the entire folder. Python is included.
+2. **Open** `CheckMyLaptop.exe` with your regular Windows account. Keep the files in the folder together.
+3. **Try sample** opens a simulated recording without reading your laptop. For a live check, choose **Scan laptop** or **Record performance** and review the permission prompt.
 
-Start with your normal Windows account. If you prefer Git, use PowerShell for step 2.
+The Windows app is unsigned. See the [release notes and checksums](https://github.com/raiju365/CheckMyLaptop/releases/latest) before running it.
+
+<details>
+<summary><strong>Verify the ZIP in PowerShell</strong></summary>
+
+Open PowerShell in the download folder. Compare the result with the ZIP entry in [SHA256SUMS.txt](https://github.com/raiju365/CheckMyLaptop/releases/latest/download/SHA256SUMS.txt). If they differ, discard the download. The checksum only confirms that your copy matches the published file.
+
+```powershell
+Get-FileHash .\CheckMyLaptop-Windows-x64.zip -Algorithm SHA256
+```
+
+</details>
+
+<details>
+<summary><strong>Run from source with Python 3.11+</strong></summary>
+
+On Windows, install [Python](https://www.python.org/downloads/windows/) with Tcl/Tk. [Download the source ZIP](https://github.com/raiju365/CheckMyLaptop/archive/refs/heads/main.zip), extract it, and double-click **CheckMyLaptop.cmd**. No extra Python packages are required. If you prefer Git, run these commands in PowerShell.
 
 ```powershell
 git clone https://github.com/raiju365/CheckMyLaptop.git
@@ -33,23 +54,7 @@ cd CheckMyLaptop
 py -3 -m checkmylaptop
 ```
 
-<details>
-<summary><strong>Windows x64 preview without Python</strong></summary>
-
-1. Sign in to GitHub and open the latest successful [Windows release build](https://github.com/raiju365/CheckMyLaptop/actions/workflows/release.yml).
-2. Under **Artifacts**, download **CheckMyLaptop-Windows-x64**. Extract the download, then extract the ZIP inside it.
-3. Keep the extracted folder together and open **CheckMyLaptop.exe**.
-
-Preview builds expire and may include changes still under review. Published builds appear on the [Releases page](https://github.com/raiju365/CheckMyLaptop/releases).
-
-</details>
-
-<details>
-<summary><strong>Try the demo with simulated data</strong></summary>
-
-From the source folder, run `py -3 -m checkmylaptop --demo` to explore the desktop app with simulated data. For a sample report in the terminal, run `py -3 -m checkmylaptop --demo --cli`.
-
-On Linux or macOS, use `python3 -m checkmylaptop --demo --cli`. Live diagnostics require Windows.
+On Linux or macOS, use `python3 -m checkmylaptop --demo --cli` to explore a simulated health scan. Live diagnostics require Windows.
 
 </details>
 
@@ -57,7 +62,7 @@ On Linux or macOS, use `python3 -m checkmylaptop --demo --cli`. Live diagnostics
 
 A video export stutters, but total CPU usage stays below 50%. Where do you look next?
 
-In the **30-second demo**, one logical processor approaches 100% while the rest have capacity to spare. Run `py -3 -m checkmylaptop --demo --record 30` from the source folder to reproduce these simulated readings.
+[Download the 30-second sample](https://github.com/raiju365/CheckMyLaptop/releases/latest/download/CheckMyLaptop-Sample.html) and open it in your browser. The interactive HTML file works offline on simulated data. You can also [follow the walkthrough](docs/recording-guide.md) here on GitHub.
 
 | Measurement | Median | Peak |
 | :--- | ---: | ---: |
@@ -65,7 +70,7 @@ In the **30-second demo**, one logical processor approaches 100% while the rest 
 | Busiest logical CPU | **93.39%** | **99.19%** |
 | Disk 0 read latency | 34.73 ms | 41.99 ms |
 
-**At the four-second mark**, the busiest logical CPU hits 99.19% and disk reads take 41.99 ms on average. In the desktop demo, record 30 seconds and click that point on the timeline. You’ll see `demo-render` at the top of the CPU column. On a real laptop, that’s the app you’d investigate first.
+**At the four-second mark**, the busiest logical CPU hits 99.19% and disk reads take 41.99 ms on average. Select **Jump to peak** with **Busiest logical CPU** selected. The process list puts `demo-render` first for CPU use. Switch to private memory and the browser takes the lead. That difference helps you decide which app to investigate first.
 
 ### Record and compare your own runs
 
@@ -116,8 +121,11 @@ Open **Scan coverage** to see which checks ran. **Partial** means some readings 
 Run these commands from the source folder in PowerShell. Type `ALLOW` when prompted for a live scan or recording. For scripts, use `--allow` only when you intend to approve that run.
 
 ```powershell
-# Save a health report
-py -3 -m checkmylaptop --cli --json health.json
+# Save a health report and a searchable HTML summary
+py -3 -m checkmylaptop --cli --json health.json --html health.html
+
+# Create a recording with app names hidden in the HTML copy
+py -3 -m checkmylaptop --record 30 --html timeline.html --hide-apps
 
 # Record the same task before and after one change
 py -3 -m checkmylaptop --record 60 --json before.json --csv before.csv
@@ -129,6 +137,7 @@ py -3 -m checkmylaptop --compare before.json after.json
 
 The CLI accepts recordings from 3 to 300 seconds. The desktop app offers 15, 30, 60, 120, and 300 seconds.
 
+- **HTML** opens in a browser. Filter scan findings, explore a recording, or print to PDF.
 - **TXT** gives you a readable summary from the desktop app.
 - **JSON** keeps the full report. Compare accepts two recordings of the same kind, either both live or both simulated. Health scans cannot be compared.
 - **CSV** contains individual measurements from a recording for use in a spreadsheet.
@@ -150,6 +159,8 @@ Allow up to 15 minutes. Windows writes a servicing log and may also log the quic
 
 CheckMyLaptop runs locally and saves reports only when you ask. **Review reports before sharing them.** They can include process names, device models, driver versions, event times, and security settings.
 
+When saving a live recording as HTML, choose **Yes** to replace app names with labels. In the CLI, `--hide-apps` affects only the HTML recording. Terminal output, JSON, CSV, and text reports can still include names. Timestamps and activity patterns remain visible.
+
 The app removes its temporary battery report. Exports omit command lines, raw event messages, network addresses, hardware serial numbers, BitLocker keys, and process IDs.
 
 Available readings depend on Windows, firmware, drivers, and permissions. Thermal zones may not reflect CPU or GPU temperatures. A clean scan can miss intermittent faults. Fan tests, stress tests, crash dump analysis, malware scans, and physical checks of the screen or ports require separate tools.
@@ -158,7 +169,7 @@ Available readings depend on Windows, firmware, drivers, and permissions. Therma
 
 Found a measurement that looks wrong? [Report a bug](https://github.com/raiju365/CheckMyLaptop/issues/new?template=bug_report.md) with your Windows build, steps to reproduce, and a short, reviewed excerpt. For sensitive issues, follow the [security policy](SECURITY.md).
 
-See the [contribution guide](CONTRIBUTING.md) for Windows packaging and how to add a diagnostic rule.
+Have a symptom we missed? [Suggest a new check](https://github.com/raiju365/CheckMyLaptop/issues/new?template=diagnostic_request.yml) or read the [contribution guide](CONTRIBUTING.md) to add a diagnostic rule.
 
 <details>
 <summary><strong>Development setup and tests</strong></summary>
@@ -174,6 +185,8 @@ python3 -m checkmylaptop --demo --record 30 --json demo.json
 ```
 
 </details>
+
+If CheckMyLaptop helped you solve a problem, consider starring the project on GitHub.
 
 ## License
 

@@ -2,11 +2,21 @@
 
 CheckMyLaptop memeriksa laptop Windows setelah kamu memberi izin. Aplikasi membaca data yang tersedia, menghubungkan temuan yang berkaitan, dan menyarankan langkah pemeriksaan berikutnya.
 
-1. Buka [Releases](https://github.com/raiju365/CheckMyLaptop/releases), unduh `CheckMyLaptop-Windows-x64.zip` jika tersedia, lalu ekstrak seluruh folder sebelum membuka `CheckMyLaptop.exe`. Dari folder source, instal Python 3.11 atau lebih baru, lalu klik dua kali `CheckMyLaptop.cmd`.
-2. Buka aplikasi, klik **Scan laptop**, lalu setujui dialog izin untuk mulai. Di terminal, ketik `ALLOW` saat diminta atau jalankan `py -3 -m checkmylaptop --cli --allow`.
+[Unduh untuk Windows 11 x64](https://github.com/raiju365/CheckMyLaptop/releases/latest/download/CheckMyLaptop-Windows-x64.zip) · [Contoh laporan interaktif](https://github.com/raiju365/CheckMyLaptop/releases/latest/download/CheckMyLaptop-Sample.html)
+
+## Mulai menggunakan aplikasi
+
+1. Ekstrak seluruh isi ZIP, lalu buka `CheckMyLaptop.exe` dari folder hasil ekstraksi. Python sudah disertakan. Aplikasi belum ditandatangani secara digital. Periksa checksum ZIP di [halaman rilis](https://github.com/raiju365/CheckMyLaptop/releases/latest) sebelum menjalankannya. Coba **Try sample** untuk membuka rekaman simulasi tanpa membaca data laptop.
+2. Untuk memeriksa laptop, klik **Scan laptop**, lalu setujui dialog izin untuk mulai. Di terminal, ketik `ALLOW` saat diminta atau jalankan `py -3 -m checkmylaptop --cli --allow`.
 3. Baca **Diagnostic summary** untuk melihat bukti yang saling menguatkan dan langkah pemeriksaan berikutnya. Di **Measured performance**, kamu bisa melihat RAM tersedia, penggunaan memori committed, serta lima kelompok proses dengan penggunaan RAM terbesar di akhir scan. Angka per kelompok dapat mencakup memori yang dipakai bersama.
 4. Periksa **Scan coverage**. Status **Partial** berarti hanya sebagian data berhasil terbaca. **Unavailable** berarti data pemeriksaan tersebut tidak tersedia.
-5. Gunakan **Save report** untuk menyimpan laporan TXT atau JSON. Baca dulu laporannya sebelum dibagikan ke teknisi.
+5. Gunakan **Save report** untuk menyimpan laporan HTML, TXT, atau JSON. Baca dulu laporannya sebelum dibagikan ke teknisi.
+
+## Membaca laporan tanpa memasang aplikasi
+
+Unduh contoh laporan di atas dan buka file HTML di peramban. Pilih **Busiest logical CPU** lalu klik **Jump to peak**. Pada detik keempat, penggunaan satu prosesor logis mencapai 99,19%, sementara penggunaan CPU total hanya 46,30%. Geser penanda waktu untuk melihat aplikasi yang sibuk saat itu. Semua angka di contoh ini berasal dari simulasi.
+
+Saat menyimpan rekaman asli sebagai HTML, pilih **Yes** untuk mengganti nama aplikasi dengan label seperti `App 01`. Di terminal, gunakan `py -3 -m checkmylaptop --record 30 --html rekaman.html --hide-apps` dari folder kode sumber. Opsi ini hanya menyamarkan nama di file HTML rekaman. Waktu dan pola aktivitas tetap terlihat. Keluaran terminal serta file JSON, TXT, dan CSV masih bisa memuat nama asli.
 
 ## Menelusuri laptop yang tiba-tiba lambat
 
