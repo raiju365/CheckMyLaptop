@@ -72,6 +72,36 @@ All thresholds here are screening heuristics. A pattern must occur in at least 6
 - The median, nearest-rank 95th percentile and peak use available measurements. Latency excludes inactive intervals. The comparison recomputes system statistics from two recording files of up to 32 MiB each. Each metric needs at least three readings covering at least 60% of each recording. Reports contain no unique machine identifier, so the operator must ensure both runs used the same machine. Differences are after minus before.
 - **Compare** in the desktop app uses a saved recording as the baseline and the current recording as the second run. Saving the report exports only the current run. To keep the comparison as text, run `py -3 -m checkmylaptop --compare before.json after.json > changes.txt`.
 
+## How the repair guide works
+
+The guide has three local components. None needs a login or a cloud model.
+
+1. [Rules](../checkmylaptop/guidance.py) combine measurements and select [written instructions](../checkmylaptop/playbook.py). Each path has an interpretation, steps, a retest, an alternative and a Microsoft background reference. These rules are project heuristics. A reference explains the underlying Windows feature and does not certify a diagnosis.
+2. A small [multinomial Naive Bayes classifier](../checkmylaptop/symptoms.py) uses a hand-labelled English and Indonesian vocabulary to rank short symptom descriptions. It checks only the first 500 characters. A low score margin, unknown terms or a missing matching finding can leave the complaint unmatched. The classifier cannot add a finding or bypass urgent priorities. Separate safety wording for possible smoke, swelling or burning directs users to stop testing and seek help.
+3. The [peak detector](../checkmylaptop/anomaly.py) compares each signal with its own recording. It needs at least 15 usable samples and 80% coverage for that signal. The maximum must exceed or equal 90% for total or busiest logical CPU, 95% for GPU, or 10% for DPC or interrupt time. Its distance from the third nearest other value must be at least six median absolute deviations and at least 35 percentage points for CPU or GPU, or 6 for DPC or interrupts. The guide reports the strongest qualifying peak with its timestamp and median. A short peak can be routine.
+
+### Combining findings
+
+- A storage warning can be reinforced by two or more disk event 153 retries in the current boot on that disk. A dirty volume only joins this path when it maps unambiguously to the same disk. Earlier log entries and warnings from other disks stay separate.
+- The combined memory path requires low available memory, at least 50 incoming pages per second, a disk queue of at least one and commit at or above 90% in the same samples. The threshold is 60% of all samples, rounded up, with a minimum of three. A Windows Memory Diagnostic failure is a separate hardware lead.
+- During recording, a busy logical processor and queued disk latency must coincide in at least 60% of all samples, with a minimum of three. The rule keeps each disk separate and requires overall CPU below 70%, busiest logical CPU at least 90%, queue at least one and read or write latency at least 25 ms.
+- The startup guide compares post-boot time with the overall regression. If the increase after the desktop appears accounts for at least 60% of the slowdown, start with optional startup apps. Missing phase data keeps the diagnosis general.
+
+## Service search and location
+
+After the initial instructions, **Still happening** shows a fallback and enables service lookup. A possible immediate safety hazard can skip further testing. The app suggests a brand using the scan's manufacturer and model. Recordings carry no model, so choose a brand manually. Check the selected brand before searching.
+
+| Action | Information used |
+| --- | --- |
+| Manufacturer | Opens the brand's Indonesian support page in the browser. Ten support links are included. |
+| Search city for Acer or Advan | Downloads a public manufacturer directory after confirmation and filters the page locally. Only addresses present in the returned HTML are available. Dynamic or paginated entries can be missing. |
+| Google Maps in the browser | Opens a [Maps search](https://developers.google.com/maps/documentation/urls/get-started) after confirmation. The search contains the brand and city, a selected service address, or “near me”. Browser location permissions apply. |
+| Optional Google Places | A separate confirmation allows a one-time Windows location reading and a [Text Search](https://developers.google.com/maps/documentation/places/web-service/text-search). The request includes a brand query and a location bias centered on coordinates rounded to 0.01°. The 30 km bias is a preference, so results can fall outside that area. |
+
+The app works without a key. To show Google candidates inside the desktop app, set the process environment variable `CHECKMYLAPTOP_PLACES_KEY` to your own key for Places API (New). Restrict the key to the required API, set usage limits and check Google billing first. Never put a key in the repository, shared ZIP or bug reports. A missing key uses browser Maps. If Windows location or the API is unavailable, use a city or open the manufacturer site.
+
+The app requests up to five candidates and displays operational listings with a matching brand name and address. “Operational” does not mean open now. Verify authorization, hours, model support and warranty terms directly with the manufacturer. Neither local reports nor exports include the complaint, search results, API key or coordinates. External sites may retain visits and searches under their own privacy policies.
+
 ## Upstream references
 
 - [Windows Performance Data Helper](https://learn.microsoft.com/en-us/windows/win32/perfctrs/using-the-pdh-functions-to-consume-counter-data)

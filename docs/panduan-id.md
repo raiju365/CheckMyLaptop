@@ -8,9 +8,32 @@ CheckMyLaptop memeriksa laptop Windows setelah kamu memberi izin. Aplikasi memba
 
 1. Ekstrak seluruh isi ZIP, lalu buka `CheckMyLaptop.exe` dari folder hasil ekstraksi. Python sudah disertakan. Aplikasi belum ditandatangani secara digital. Periksa checksum ZIP di [halaman rilis](https://github.com/raiju365/CheckMyLaptop/releases/latest) sebelum menjalankannya. Coba **Try sample** untuk membuka rekaman simulasi tanpa membaca data laptop.
 2. Untuk memeriksa laptop, klik **Scan laptop**, lalu setujui dialog izin untuk mulai. Di terminal, ketik `ALLOW` saat diminta atau jalankan `py -3 -m checkmylaptop --cli --allow`.
-3. Baca **Diagnostic summary** untuk melihat bukti yang saling menguatkan dan langkah pemeriksaan berikutnya. Di **Measured performance**, kamu bisa melihat RAM tersedia, penggunaan memori committed, serta lima kelompok proses dengan penggunaan RAM terbesar di akhir scan. Angka per kelompok dapat mencakup memori yang dipakai bersama.
+3. Buka **Repair guide · Panduan** untuk mengikuti langkah perbaikan. Di tab **Report**, baca **Diagnostic summary** untuk melihat bukti yang saling menguatkan dan langkah pemeriksaan berikutnya. Di **Measured performance**, kamu bisa melihat RAM tersedia, penggunaan memori committed, serta lima kelompok proses dengan penggunaan RAM terbesar di akhir scan. Angka per kelompok dapat mencakup memori yang dipakai bersama.
 4. Periksa **Scan coverage**. Status **Partial** berarti hanya sebagian data berhasil terbaca. **Unavailable** berarti data pemeriksaan tersebut tidak tersedia.
 5. Gunakan **Save report** untuk menyimpan laporan HTML, TXT, atau JSON. Baca dulu laporannya sebelum dibagikan ke teknisi.
+
+## Mengikuti panduan perbaikan
+
+1. Setelah **Scan laptop**, buka **Repair guide · Panduan**. Pilih temuan atau tulis keluhan singkat, misalnya “layar sering berkedip”, lalu klik **Cocokkan**. Keluhan diproses di laptop dan hanya membantu memilih temuan yang didukung hasil pemeriksaan.
+2. Baca bukti di bawah judul. Jika ada risiko kehilangan data, utamakan keselamatan dan file penting. Kalau drive menghilang, sulit dibaca atau berbunyi tidak wajar, hentikan penggunaan dan minta bantuan pemulihan data.
+3. Ikuti langkah bernomor satu per satu. Tombol **Rujukan** membuka penjelasan Microsoft. Di bagian **Cara mengecek**, lihat apa yang perlu dibandingkan untuk mengetahui apakah masalahnya sudah teratasi.
+4. Pilih **Teratasi** jika keluhannya hilang. Jika belum, pilih **Masih bermasalah** untuk melihat langkah alternatif dan membuka pilihan **Cari servis**.
+
+Misalnya, laptop macet saat banyak tab terbuka. Jika sisa RAM sedikit bersamaan dengan aktivitas baca dan antrean disk, Windows mungkin sedang bekerja keras memindahkan data ke memori. Simpan pekerjaan, tutup satu aplikasi yang kamu kenal, lalu ulangi tugas yang sama. Bila tes memori Windows justru pernah mencatat kesalahan, panduan akan memprioritaskan pemeriksaan RAM. Dua kondisi ini perlu penanganan berbeda.
+
+Untuk gangguan singkat, pilih **Record performance** selama 30 detik sambil mengulangi aktivitas yang memicu jeda. Buka panduan dan cocokkan waktu lonjakan dengan waktu gangguan. Simpan rekaman untuk perbandingan.
+
+Dari folder kode sumber, kamu juga bisa mencoba simulasi dengan `py -3 -m checkmylaptop --demo --guide id`. Laporan HTML menyediakan panduan dalam dua bahasa.
+
+## Mencari tempat servis
+
+Periksa merek yang dipilih aplikasi. Jika merek belum terdeteksi, pilih sendiri dari daftar. Kamu bisa mencari berdasarkan kota tanpa memberi izin lokasi perangkat.
+
+- **Situs produsen** membuka halaman dukungan merek jika tersedia. Untuk Acer dan Advan, **Cari kota** dapat membaca alamat dari direktori Indonesia setelah kamu menyetujuinya. Nama kota disaring di laptop. Daftar yang bisa dibaca aplikasi mungkin hanya sebagian.
+- **Maps terdekat** biasanya membuka Google Maps di peramban. Google menggunakan izin lokasi peramban. Pencarian kota merek lain membagikan merek dan area ke Google setelah kamu setujui.
+- Jika pengelola memasang kunci Google Places, aplikasi meminta izin terpisah sebelum membaca lokasi Windows satu kali. Google menerima merek dan koordinat yang dibulatkan hingga dua angka desimal. Layanan ini bisa dikenakan biaya. Laporan dan keluhan tidak ikut dikirim.
+
+Cocokkan alamat dengan direktori resmi dan telepon cabang sebelum berangkat. Pastikan cabang menangani model perangkat dan garansimu. Hasil Google Maps saja belum menjamin tempat tersebut merupakan servis resmi.
 
 ## Membaca laporan tanpa memasang aplikasi
 

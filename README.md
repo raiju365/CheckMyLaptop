@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>CheckMyLaptop · Free Windows laptop diagnostics</strong><br>
-  Check battery wear, SSD health and startup history. Trace slowdowns on a timeline. Your data stays local.
+  Find what slowed down your PC, check hardware warnings and follow a step-by-step repair guide.
 </p>
 
 <p align="center">
@@ -18,7 +18,8 @@
 
 <p align="center">
   <a href="#get-started"><strong>Get started</strong></a> ·
-  <a href="#troubleshooting-guides">Guides</a> ·
+  <a href="#repair-guide">Repair guide</a> ·
+  <a href="#troubleshooting-guides">Articles</a> ·
   <a href="#command-line">CLI</a> ·
   <a href="docs/diagnostics.md">Diagnostic rules</a> ·
   <a href="docs/panduan-id.md">Bahasa Indonesia</a>
@@ -57,6 +58,28 @@ py -3 -m checkmylaptop
 On Linux or macOS, use `python3 -m checkmylaptop --demo --cli` to explore a simulated health scan. Live diagnostics require Windows.
 
 </details>
+
+## Repair guide
+
+After a scan, open **Repair guide · Panduan** and choose **English** or **Indonesia**. Pick a finding or enter a short symptom such as “my screen flickers” and select **Match**. The guide explains what Windows recorded, what might cause it, and what to try first. Each path includes a way to check the result and a Microsoft reference.
+
+For example, a storage warning changes meaning as more evidence comes in.
+
+| What the scan found | What to do first |
+| --- | --- |
+| A drive reports uncorrected errors | If the drive is stable, protect important files. An old error count can persist. |
+| The same disk also needed repeated retries since startup | Check the drive and its connection. Keep the result of the manufacturer's short test. |
+| Windows also flagged a file system on that disk | Prioritize data recovery. Avoid stress tests, formatting and automatic repairs. |
+
+**Stop using a drive that disappears, makes unusual sounds or fails to read.** Seek data recovery help if important files are at risk.
+
+For a brief freeze, record the affected task for 30 seconds. Open the guide to see when an unusual spike occurred or whether a busy logical CPU and slow disk overlapped. Change one thing and repeat the task to check the result.
+
+- **Still happening** shows the next option and unlocks **Find service**. You can search by city without sharing your device location.
+- **Manufacturer** opens the brand's support site where available. In Indonesia, the app can also search published Acer and Advan addresses by city. Coverage varies.
+- **Maps near me** opens Google Maps in your browser by default. Confirm the address and model coverage with the manufacturer before visiting. A Maps listing alone cannot establish authorization.
+
+The [local model and diagnostic rules](docs/diagnostics.md#how-the-repair-guide-works) use measurements to choose from 34 written guides. A symptom can help select an existing finding. It cannot establish a hardware failure. The app never applies a repair automatically.
 
 ## Troubleshooting guides
 
@@ -129,6 +152,10 @@ Open **Scan coverage** to see which checks ran. **Partial** means some readings 
 Run these commands from the source folder in PowerShell. Type `ALLOW` when prompted for a live scan or recording. For scripts, use `--allow` only when you intend to approve that run.
 
 ```powershell
+# Explore the guide with simulated data in either language
+py -3 -m checkmylaptop --demo --guide id
+py -3 -m checkmylaptop --demo --record 30 --guide en
+
 # Save a health report and a searchable HTML summary
 py -3 -m checkmylaptop --cli --json health.json --html health.html
 
@@ -165,7 +192,9 @@ Allow up to 15 minutes. Windows writes a servicing log and may also log the quic
 
 ## Privacy and limits
 
-CheckMyLaptop runs locally and saves reports only when you ask. **Review reports before sharing them.** They can include process names, device models, driver versions, event times, and security settings.
+Scans, recordings and symptom matching run locally. Reports are saved only when you ask. Opening references, manufacturer sites or Maps uses the network. Service searches do not include your report or symptom text. See [location permissions and optional Google Places](docs/diagnostics.md#service-search-and-location).
+
+**Review reports before sharing them.** They can include process names, device models, driver versions, event times, and security settings.
 
 When saving a live recording as HTML, choose **Yes** to replace app names with labels. In the CLI, `--hide-apps` affects only the HTML recording. Terminal output, JSON, CSV, and text reports can still include names. Timestamps and activity patterns remain visible.
 
