@@ -1,8 +1,8 @@
 ![CheckMyLaptop](docs/checkmylaptop-banner.webp)
 
 <p align="center">
-  <strong>Find out why your Windows laptop slowed down.</strong><br>
-  Check battery wear and drive health. Trace slowdowns on a timeline. Your data stays local.
+  <strong>CheckMyLaptop · Free Windows laptop diagnostics</strong><br>
+  Check battery wear, SSD health and startup history. Trace slowdowns on a timeline. Your data stays local.
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="#get-started"><strong>Get started</strong></a> ·
-  <a href="#investigate-a-slowdown">Walkthrough</a> ·
+  <a href="#troubleshooting-guides">Guides</a> ·
   <a href="#command-line">CLI</a> ·
   <a href="docs/diagnostics.md">Diagnostic rules</a> ·
   <a href="docs/panduan-id.md">Bahasa Indonesia</a>
@@ -57,6 +57,14 @@ py -3 -m checkmylaptop
 On Linux or macOS, use `python3 -m checkmylaptop --demo --cli` to explore a simulated health scan. Live diagnostics require Windows.
 
 </details>
+
+## Troubleshooting guides
+
+- [Why is my Windows laptop slow when CPU usage is low?](docs/guides/slow-windows-laptop.md)
+- [How to check laptop battery health in Windows 11](docs/guides/windows-battery-health.md)
+- [How to check SSD health and interpret drive warnings](docs/guides/windows-ssd-health.md)
+- [When to use Task Manager or CheckMyLaptop](docs/guides/windows-task-manager.md)
+- [Cara cek kesehatan laptop Windows 11](docs/guides/cara-cek-kesehatan-laptop.md)
 
 ## Investigate a slowdown
 
