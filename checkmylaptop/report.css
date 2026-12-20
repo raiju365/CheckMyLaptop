@@ -74,3 +74,8 @@ footer {margin-top:32px; padding:20px 0; border-top:1px solid var(--edge)}
   h2,.line {break-after:avoid}
   dl, .group {break-inside:avoid}
 }
+
+details {margin:16px 0; padding:14px 18px; background:var(--sheet); border:1px solid var(--edge); border-radius:8px}
+summary {cursor:pointer; color:var(--accent)}
+details a {color:var(--accent)}
+details article {overflow-wrap:anywhere}

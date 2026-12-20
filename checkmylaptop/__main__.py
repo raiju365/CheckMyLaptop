@@ -10,12 +10,14 @@ from .collect import CONSENT_NOTICE, VERIFICATION_NOTICE, scan
 from .compare import compare, read_recording
 from .demo import snapshot
 from .html_report import render_html
+from .guidance import plans, explain
 from .recording import NOTICE, record, render_csv, render_recording
 from .report import build_report, render_text
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="In-depth Windows laptop diagnostics")
+    parser.add_argument("--guide", choices=("id", "en"), help="Print guided diagnosis in Indonesian or English")
     parser.add_argument("--demo", action="store_true", help="Use simulated data")
     parser.add_argument("--cli", action="store_true", help="Run a scan in the terminal")
     parser.add_argument("--allow", action="store_true",
@@ -36,7 +38,7 @@ def main(argv=None):
     if args.hide_apps and (not args.html or args.record is None):
         parser.error("--hide-apps requires --html and --record.")
     if args.compare:
-        if args.record is not None or args.csv or args.json or args.html or args.verify_windows or args.demo or args.allow:
+        if args.record is not None or args.csv or args.json or args.html or args.guide or args.verify_windows or args.demo or args.allow:
             parser.error("Use --compare on its own with two saved recordings.")
         if sys.stdout is None:
             parser.error("Use a terminal to compare reports.")
@@ -57,7 +59,7 @@ def main(argv=None):
         parser.error("Choose separate HTML, JSON and CSV paths.")
     if not args.demo and sys.platform != "win32":
         parser.error("Live scans require Windows. Try --demo --cli.")
-    if args.cli or args.json or args.html or recording:
+    if args.cli or args.json or args.html or args.guide or recording:
         allowed = args.allow
         if not args.demo and not allowed:
             if sys.stdin is None or not sys.stdin.isatty() or sys.stdout is None:
@@ -92,6 +94,10 @@ def main(argv=None):
             parser.exit(1, f"Could not write report: {exc}\n")
         if sys.stdout is not None:
             output = render_recording(report) if recording else render_text(report)
+            if args.guide:
+                output = ("DEMO · Simulated data\n\n" if report["demo"] else "")
+                for item in plans(report, args.guide):
+                    output += explain(item, args.guide) + "\n" + item.source + "\n\n"
             encoding = sys.stdout.encoding or "utf-8"
             print(output.encode(encoding, errors="replace").decode(encoding), end="")
         return 0

@@ -13,6 +13,7 @@ from .demo import snapshot
 from .html_report import render_html
 from .recording import DURATIONS, NOTICE, record, render_csv, render_recording
 from .timeline import Timeline
+from .guide_ui import Guide
 from .report import build_report, render_text
 
 
@@ -103,7 +104,9 @@ class Application:
         self.tabs.pack(fill="both", expand=True)
         panel = self.panel = ttk.Frame(self.tabs)
         self.timeline = Timeline(self.tabs)
+        self.guide = Guide(self.tabs)
         self.tabs.add(panel, text="Report")
+        self.tabs.add(self.guide, text="Repair guide · Panduan", state="disabled")
         self.tabs.add(self.timeline, text="Performance timeline", state="disabled")
         scrollbar = ttk.Scrollbar(panel)
         scrollbar.pack(side="right", fill="y")
@@ -118,7 +121,9 @@ class Application:
         self.text.tag_configure("high", foreground="#a72321", font=("Segoe UI", 11, "bold"))
         self.text.tag_configure("attention", foreground="#864b00", font=("Segoe UI", 11, "bold"))
         self.text.tag_configure("info", foreground="#22507a", font=("Segoe UI", 11, "bold"))
-        self.show("Explore a sample recording\n"
+        self.show("Repair guide · Panduan diagnosis\n"
+                  "Open the guide after a scan or recording for step-by-step help in English or Indonesian.\n\n"
+                  "Explore a sample recording\n"
                   "Select Try sample to inspect a simulated slowdown without reading your laptop. "
                   "Choose Save report to keep an interactive HTML copy.\n\n"
                   "Check the whole laptop\n"
@@ -155,6 +160,8 @@ class Application:
             self.compare_button.configure(state="disabled")
             self.export_button.configure(state="disabled")
             self.report = None
+            self.tabs.tab(self.guide, state="disabled")
+            self.guide.clear()
         else:
             self.stop_button.configure(state="disabled")
 
@@ -173,6 +180,8 @@ class Application:
     def finish_recording(self, report):
         self.report = report
         self.mode.set("Simulated data" if report["demo"] else "Local Windows diagnostics")
+        self.guide.load(report)
+        self.tabs.tab(self.guide, state="normal")
         self.show(render_recording(report))
         self.compare_button.configure(state="normal")
         self.export_button.configure(state="normal")
@@ -263,7 +272,10 @@ class Application:
                 elif kind == "report":
                     self.report = value
                     self.show(render_text(value))
-                    self.status.set("Demo complete" if self.demo else "Scan complete · review scan coverage")
+                    self.guide.load(value)
+                    self.tabs.tab(self.guide, state="normal")
+                    self.tabs.select(self.guide)
+                    self.status.set("Demo complete" if self.demo else "Scan complete · Select a finding in Repair guide or review Report for coverage.")
                     self.export_button.configure(state="normal")
                 else:
                     self.tabs.select(self.panel)

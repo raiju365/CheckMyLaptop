@@ -79,6 +79,21 @@ try:
         app.sample_button.invoke()
         root.update()
         assert app.report["demo"] and app.timeline.slider.get() == 3
+        guide = app.guide
+        assert guide.items[0].code == "mixed" and guide.service.instate(["disabled"])
+        guide.again.invoke()
+        assert not guide.service.instate(["disabled"])
+        guide.done.invoke()
+        assert guide.service.instate(["disabled"])
+        guide.language.current(1)
+        guide.translate()
+        assert "Check the result" in guide.text.get("1.0", "end")
+        guide.input.insert(0, "baterai menggembung")
+        guide.ask.invoke()
+        assert "Stop use" in guide.text.get("1.0", "end") and guide.again.instate(["disabled"])
+        guide.input.delete(0, "end")
+        guide.show()
+        assert guide.service.instate(["disabled"]) and not guide.again.instate(["disabled"])
         target_html = Path(directory) / "sample.html"
         with patch("checkmylaptop.gui.filedialog.asksaveasfilename", return_value=str(target_html)):
             app.export()

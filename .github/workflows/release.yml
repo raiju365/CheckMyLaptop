@@ -48,6 +48,7 @@ jobs:
           $process = Start-Process -FilePath "dist/CheckMyLaptop/CheckMyLaptop.exe" -ArgumentList @("--demo", "--record", "30", "--html", ('"{0}"' -f $sample)) -Wait -PassThru
           if ($process.ExitCode -ne 0 -or -not (Test-Path $sample)) { throw "Packaged HTML recording failed" }
           if ((Get-Content -Raw $sample) -notmatch "demo-render") { throw "Recording is incomplete" }
+          if ((Get-Content -Raw $sample) -notmatch "Panduan diagnosis") { throw "Repair guide missing" }
           $html = Join-Path $PWD "packaged-live.html"
           $report = Join-Path $PWD "packaged-live.json"
           $process = Start-Process -FilePath "dist/CheckMyLaptop/CheckMyLaptop.exe" -ArgumentList @("--allow", "--json", ('"{0}"' -f $report), "--html", ('"{0}"' -f $html)) -Wait -PassThru

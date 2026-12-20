@@ -86,7 +86,7 @@ def diagnose(report: dict, performance: dict | None = None) -> list[dict]:
             if retries >= 2:
                 evidence.append(f"{retries} I/O retries in this boot reference the same Windows disk number.")
             add("storage_health", "high", "Storage needs attention", evidence,
-                "Back up important files, then run the manufacturer's storage diagnostic.", disk=disk["number"])
+                "Back up important files, then run the manufacturer's storage diagnostic.", disk=disk["number"], retries=retries)
         wear = disk.get("wear")
         if wear is not None and 90 <= wear <= 100:
             add("drive_wear", "attention", "Drive reports high wear",
@@ -215,7 +215,8 @@ def diagnose(report: dict, performance: dict | None = None) -> list[dict]:
     for device in data("inventory", {}).get("devices", []):
         add("device_status", "attention", "Windows reports a device problem",
             [f"{device['Name']} · Device Manager code {device['ConfigManagerErrorCode']}."],
-            "Open Device Manager to see the device status and check the manufacturer's support page.")
+            "Open Device Manager to see the device status and check the manufacturer's support page.",
+            device_name=device["Name"], device_code=device["ConfigManagerErrorCode"])
 
     sections = report["sections"]
     for row in detail_data(sections, "volumes", "volumes") or []:

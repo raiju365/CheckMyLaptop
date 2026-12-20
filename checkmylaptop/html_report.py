@@ -8,6 +8,7 @@ from html import escape
 from pathlib import Path
 
 from . import __version__
+from .guidance import plans, explain
 from .recording import DISK_METRICS, METRICS, PROCESS_METRICS
 
 HERE = Path(__file__).parent
@@ -92,6 +93,15 @@ def render_html(report, *, hide_apps=False):
     stamp = datetime.fromisoformat(stamp).isoformat(sep=" ", timespec="seconds").replace("+00:00", " UTC")
     mode = "Simulated data" if report["demo"] else "Local report"
     content = _recording(report, hide_apps) if recording else _health(report)
+    # The guidance never embeds process names, symptom text or service searches.
+    for lang, label in (("id", "Panduan diagnosis"), ("en", "Repair guide")):
+        content += f'<details lang="{lang}"><summary><strong>{label}</strong></summary>'
+        for plan in plans(report, lang):
+            lines = explain(plan, lang).splitlines()
+            body = "<br>".join(esc(line) for line in lines[1:])
+            content += (f'<article><h3>{esc(plan.title)}</h3><p>{body}</p>'
+                        f'<a rel="noreferrer" href="{esc(plan.source)}">Microsoft</a></article>')
+        content += "</details>"
     style = (HERE / "report.css").read_text(encoding="utf-8")
     script = (HERE / "report.js").read_text(encoding="utf-8")
     digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
