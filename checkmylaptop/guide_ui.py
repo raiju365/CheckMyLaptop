@@ -10,6 +10,7 @@ import webbrowser
 from . import services
 from .guidance import explain, plans
 from .symptoms import route
+from .triage import QUESTIONS, advice, is_shutdown
 from .playbook import SOURCES
 
 
@@ -37,19 +38,25 @@ class Guide(ttk.Frame):
         self.input.bind("<Return>", lambda e: self.find())
         self.ask = ttk.Button(line, command=self.find)
         self.ask.pack(side="right")
-        foot = ttk.Frame(self)
+        self.page = None
+        self.answer = None
+        self.options = ttk.Frame(self)
+        self.reader = ttk.Frame(self)
+        self.reader.pack(fill="both", expand=True)
+        foot = ttk.Frame(self.reader)
         foot.pack(side="bottom", fill="x", pady=(8, 0))
         self.link = ttk.Button(foot, command=self.reference)
-        self.again = ttk.Button(foot, command=lambda: self.show(True))
+        self.again = ttk.Button(foot, command=self.more)
         self.done = ttk.Button(foot, command=self.resolved)
         self.service = ttk.Button(foot, command=self.lookup, state="disabled")
         for button in (self.link, self.done, self.again, self.service):
             button.pack(side="left", padx=(0, 6))
-        self.notice = ttk.Label(self, foreground="#664416", wraplength=650)
+        self.back = ttk.Button(foot, command=lambda: self.question(self.page))
+        self.notice = ttk.Label(self.reader, foreground="#664416", wraplength=650)
         self.notice.pack(fill="x", pady=(0, 5))
-        scroll = ttk.Scrollbar(self)
+        scroll = ttk.Scrollbar(self.reader)
         scroll.pack(side="right", fill="y")
-        self.text = tk.Text(self, wrap="word", bg="#f6f8fa", fg="#152535", bd=0, padx=14, pady=8,
+        self.text = tk.Text(self.reader, wrap="word", bg="#f6f8fa", fg="#152535", bd=0, padx=14, pady=8,
                             font=("Segoe UI", 11), width=40, height=6, yscrollcommand=scroll.set)
         self.text.pack(fill="both", expand=True)
         self.text.tag_configure("head", font=("Segoe UI", 12, "bold"), foreground="#13594b", spacing1=4)
@@ -59,7 +66,19 @@ class Guide(ttk.Frame):
     def t(self, idn, en):
         return idn if self.lang == "id" else en
 
+    def reset_interview(self):
+        self.page = self.answer = None
+        self.options.pack_forget()
+        for w in self.options.winfo_children():
+            w.destroy()
+        self.back.pack_forget()
+        self.reader.pack(fill="both", expand=True)
+        self.link.configure(command=self.reference)
+        self.again.configure(state="normal")
+        self.service.configure(state="disabled")
+
     def clear(self):
+        self.reset_interview()
         self.report = None
         self.items = []
         self.input.delete(0, "end")
@@ -72,19 +91,35 @@ class Guide(ttk.Frame):
         self.clear()
         self.report = report
         self.items = plans(report, self.lang)
-        self.choice.configure(values=[f"{i}. {p.title}" for i, p in enumerate(self.items, 1)])
+        labels = [f"{i}. {p.title}" for i, p in enumerate(self.items, 1)]
+        if self.items[0].code == "unknown":
+            labels[0] = self.t("Penyebab belum diketahui · Telusuri keluhan", "Cause unknown · Explore symptoms")
+        self.choice.configure(values=labels)
         self.choice.current(index)
-        self.label.configure(text=self.t("Keluhan (opsional)", "Symptom (optional)"))
-        self.ask.configure(text=self.t("Cocokkan", "Match"))
+        self.label.configure(text=self.t("Apa keluhannya?", "What happened?"))
+        self.ask.configure(text=self.t("Telusuri", "Explore"))
         self.link.configure(text=self.t("Rujukan", "Reference"))
         self.again.configure(text=self.t("Masih bermasalah", "Still happening"))
         self.service.configure(text=self.t("Cari servis", "Find service"))
         self.done.configure(text=self.t("Teratasi", "Resolved"))
-        self.show()
+        self.back.configure(text=self.t("Ubah jawaban", "Change answer"))
+        if self.items[index].code == "unknown":
+            self.question("symptom")
+        else:
+            self.show()
 
     def translate(self, event=None):
         self.lang = "id" if self.language.current() == 0 else "en"
+        page, answer, symptom = self.page, self.answer, self.input.get()
+        safety = self.again.instate(["disabled"])
         self.load(self.report, self.choice.current())
+        self.input.insert(0, symptom)
+        if page:
+            self.question(page)
+            if answer:
+                self.choose(answer)
+        elif safety:
+            self.find()
 
     def write(self, content):
         self.text.configure(state="normal")
@@ -96,9 +131,11 @@ class Guide(ttk.Frame):
         self.text.yview_moveto(0)
 
     def show(self, fallback=False):
-        self.link.configure(command=self.reference)
-        self.again.configure(state="normal")
+        self.reset_interview()
         item = self.items[self.choice.current()]
+        if item.code == "unknown":
+            self.question("symptom")
+            return
         self.service.configure(state="normal" if fallback else "disabled")
         note = self.t("Simulasi. Data ini tidak berasal dari laptop Anda.", "Demo only. These are simulated readings.") if self.report["demo"] else ""
         if self.items[0].urgent:
@@ -115,8 +152,69 @@ class Guide(ttk.Frame):
         if fallback:
             self.text.see("end")
 
+    def question(self, page):
+        self.reset_interview()
+        self.page = page
+        self.reader.pack_forget()
+        self.options.pack(fill="x")
+        prompt, *options = QUESTIONS[page]
+        box = self.options
+        for col in range(2):
+            box.columnconfigure(col, weight=1, uniform="answers")
+        ttk.Label(box, text=self.t(*prompt), font=("Segoe UI", 12, "bold"),
+                  foreground="#13594b").grid(row=0, column=0, columnspan=2, sticky="w", pady=(2, 6))
+        for i, (key, idn, en) in enumerate(options):
+            button = ttk.Button(box, text=self.t(idn, en), padding=(4, 6),
+                                command=lambda k=key: self.choose(k))
+            button.grid(row=1 + i // 2, column=i % 2, sticky="ew", padx=3, pady=2)
+        if page == "shutdown":
+            note = self.t("Pilih satu jawaban dari kejadian terakhir. Jangan sengaja membuat laptop mati lagi.",
+                          "Choose one answer from the last incident. Do not try to trigger another shutdown.")
+            ttk.Button(box, text=self.t("Keluhan lain", "Other symptom"),
+                       command=lambda: self.question("symptom")).grid(row=4, column=0, sticky="w", pady=5)
+        else:
+            note = self.t("Klik salah satu pilihan di atas. Ini membantu menentukan langkah awal meski penyebabnya belum diketahui.",
+                          "Choose an option above to get started, even if the cause is still unknown.")
+        if self.report["demo"]:
+            note = self.t("Simulasi. ", "Demo. ") + note
+        ttk.Label(box, text=note, wraplength=600, foreground="#34475a").grid(
+            row=5, column=0, columnspan=2, sticky="w", pady=(4, 0))
+
+    def choose(self, key, fallback=False):
+        if key in QUESTIONS:
+            self.question(key)
+            return
+        page = self.page
+        self.reset_interview()
+        self.page, self.answer = page, key
+        self.back.pack(side="left")
+        item = advice(key, self.lang)
+        self.service.configure(state="normal" if fallback else "disabled")
+        note = self.t("Jika ada asap, bau terbakar atau baterai menggembung, hentikan penggunaan dan pengisian jika aman. Jangan lanjutkan tes.",
+                      "If there is smoke, a burning smell or a swollen battery, stop use and charging if safe. Skip further tests.")
+        if self.report["demo"]:
+            note = self.t("Simulasi. ", "Demo. ") + note
+        self.notice.configure(text=note)
+        content = explain(item, self.lang, fallback)
+        if page == "shutdown":
+            for finding in self.items:
+                if finding.code in {"restart", "graphics_crash", "hardware", "power"}:
+                    prefix = self.t("Catatan Windows", "Windows record")
+                    content = content.replace(item.evidence, item.evidence + "\n" + prefix + " · " + finding.evidence, 1)
+                    break
+        self.write(content)
+        if fallback:
+            self.text.see("end")
+
+    def more(self):
+        if self.answer:
+            self.choose(self.answer, True)
+        else:
+            self.show(True)
+
     def reference(self):
-        webbrowser.open(self.items[self.choice.current()].source)
+        item = advice(self.answer, self.lang) if self.answer else self.items[self.choice.current()]
+        webbrowser.open(item.source)
 
     def resolved(self):
         if self.again.instate(["disabled"]):
@@ -128,7 +226,8 @@ class Guide(ttk.Frame):
                                           "Save this report. Repeat the check if symptoms return."))
 
     def find(self):
-        symptom = self.input.get()[:500].casefold()
+        self.reset_interview()
+        symptom = self.input.get()[:500].casefold().strip()
         if any(term in symptom for term in ("menggembung", "kembung", "terbakar", "asap", "bau gosong",
                                             "swollen", "swelling", "burning smell", "smoke", "bulging")):
             self.notice.configure(text=self.t("Periksa keselamatan terlebih dahulu.", "Check your safety first."))
@@ -145,11 +244,20 @@ class Guide(ttk.Frame):
             self.link.configure(command=lambda: webbrowser.open(SOURCES["batt"]))
             self.again.configure(state="disabled")
             return
-        index = route(self.items, symptom)
-        if index is None:
+        if self.items[0].urgent:
+            self.choice.current(0)
             self.show()
-            self.notice.configure(text=self.t("Belum ada kecocokan yang cukup kuat atau ada risiko lebih mendesak. Periksa daftar temuan.",
-                                              "No clear match or a more urgent condition takes priority. Review the findings."))
+            demo = self.t("Simulasi. ", "Demo. ") if self.report["demo"] else ""
+            self.notice.configure(text=demo + self.t(
+                "Dahulukan peringatan di bawah ini sebelum menelusuri keluhan lain.",
+                "Address this priority warning before investigating another symptom."))
+            return
+        if is_shutdown(symptom):
+            self.question("shutdown")
+            return
+        index = route(self.items, symptom)
+        if index is None or symptom in {"error", "eror", "masalah", "problem"}:
+            self.question("symptom")
             return
         self.choice.current(index)
         self.show()

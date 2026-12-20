@@ -14,10 +14,18 @@ CheckMyLaptop memeriksa laptop Windows setelah kamu memberi izin. Aplikasi memba
 
 ## Mengikuti panduan perbaikan
 
-1. Setelah **Scan laptop**, buka **Repair guide · Panduan**. Pilih temuan atau tulis keluhan singkat, misalnya “layar sering berkedip”, lalu klik **Cocokkan**. Keluhan diproses di laptop dan hanya membantu memilih temuan yang didukung hasil pemeriksaan.
+1. Setelah **Scan laptop**, buka **Repair guide · Panduan**. Pilih temuan atau tulis keluhan singkat, misalnya “layar sering berkedip”, lalu klik **Telusuri**. Keluhan diproses di laptop. Jika hasil pemeriksaan belum menjelaskan penyebabnya, pilih gejala yang paling mirip.
 2. Baca bukti di bawah judul. Jika ada risiko kehilangan data, utamakan keselamatan dan file penting. Kalau drive menghilang, sulit dibaca atau berbunyi tidak wajar, hentikan penggunaan dan minta bantuan pemulihan data.
 3. Ikuti langkah bernomor satu per satu. Tombol **Rujukan** membuka penjelasan Microsoft. Di bagian **Cara mengecek**, lihat apa yang perlu dibandingkan untuk mengetahui apakah masalahnya sudah teratasi.
 4. Pilih **Teratasi** jika keluhannya hilang. Jika belum, pilih **Masih bermasalah** untuk melihat langkah alternatif dan membuka pilihan **Cari servis**.
+
+### Jika laptop sering mati
+
+Ketik **laptop sering mati** dan klik **Telusuri**, atau pilih **Mati atau restart sendiri**. Pilih kondisi yang kamu ingat dari kejadian terakhir. Kalau belum yakin, klik **Belum yakin**. Panduan akan membantumu memeriksa riwayat Windows. Kamu bisa memilih **Ubah jawaban** tanpa scan ulang. Jangan sengaja membuat laptop mati lagi untuk mengujinya.
+
+Jika ada peringatan mendesak dari hasil pemeriksaan, tangani dulu risiko tersebut. Jawabanmu hanya menentukan saran awal dan tidak ditambahkan sebagai temuan kerusakan.
+
+### Jika laptop macet
 
 Misalnya, laptop macet saat banyak tab terbuka. Jika sisa RAM sedikit bersamaan dengan aktivitas baca dan antrean disk, Windows mungkin sedang bekerja keras memindahkan data ke memori. Simpan pekerjaan, tutup satu aplikasi yang kamu kenal, lalu ulangi tugas yang sama. Bila tes memori Windows justru pernah mencatat kesalahan, panduan akan memprioritaskan pemeriksaan RAM. Dua kondisi ini perlu penanganan berbeda.
 

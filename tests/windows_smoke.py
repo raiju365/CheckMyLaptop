@@ -53,6 +53,7 @@ import tempfile
 import time
 import tkinter as tk
 from unittest.mock import patch
+from tkinter import ttk
 from checkmylaptop.gui import Application
 
 root = tk.Tk()
@@ -98,6 +99,32 @@ try:
         with patch("checkmylaptop.gui.filedialog.asksaveasfilename", return_value=str(target_html)):
             app.export()
         assert "Simulated data" in target_html.read_text(encoding="utf-8")
+
+    # Reproduce a scan with no matching evidence and use actual Tk buttons.
+    guide.language.current(0)
+    guide.translate()
+    incomplete = build_report({"scanned_at": "", "sections": {}})
+    with patch("checkmylaptop.services._request") as request, patch("webbrowser.open") as browser:
+        guide.load(incomplete)
+        assert guide.page == "symptom"
+        guide.input.insert(0, "laptop sering mati")
+        guide.ask.invoke()
+        root.update()
+        assert guide.page == "shutdown"
+        answers = [w for w in guide.options.winfo_children() if isinstance(w, ttk.Button)]
+        next(w for w in answers if w.cget("text") == "Belum yakin").invoke()
+        assert guide.answer == "unsure" and guide.service.instate(["disabled"])
+        assert "perfmon /rel" in guide.text.get("1.0", "end")
+        guide.again.invoke()
+        assert not guide.service.instate(["disabled"])
+        guide.back.invoke()
+        assert guide.page == "shutdown" and guide.service.instate(["disabled"])
+        guide.input.delete(0, "end")
+        guide.input.insert(0, "error")
+        guide.ask.invoke()
+        assert guide.page == "symptom" and not incomplete["findings"]
+        request.assert_not_called()
+        browser.assert_not_called()
 finally:
     root.destroy()
 print("Desktop recording, export and offline comparison passed.")

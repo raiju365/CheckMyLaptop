@@ -61,7 +61,9 @@ On Linux or macOS, use `python3 -m checkmylaptop --demo --cli` to explore a simu
 
 ## Repair guide
 
-After a scan, open **Repair guide · Panduan** and choose **English** or **Indonesia**. Pick a finding or enter a short symptom such as “my screen flickers” and select **Match**. The guide explains what Windows recorded, what might cause it, and what to try first. Each path includes a way to check the result and a Microsoft reference.
+After a scan, open **Repair guide · Panduan** and choose **English** or **Indonesia**. Pick a finding or enter a short symptom such as “my screen flickers” and select **Explore**. The guide explains what Windows recorded, what might cause it, and what to try first. Each path includes a way to check the result and a Microsoft reference.
+
+**No clear finding yet?** Pick a symptom directly. Type “my laptop shuts down” and select **Explore**, or pick **Shuts down or restarts**. Choose what happened last time. **I'm not sure** walks you through Windows reliability history. Use **Change answer** to try another path without scanning again. Never force a shutdown to reproduce the issue.
 
 For example, a storage warning changes meaning as more evidence comes in.
 
@@ -79,7 +81,7 @@ For a brief freeze, record the affected task for 30 seconds. Open the guide to s
 - **Manufacturer** opens the brand's support site where available. In Indonesia, the app can also search published Acer and Advan addresses by city. Coverage varies.
 - **Maps near me** opens Google Maps in your browser by default. Confirm the address and model coverage with the manufacturer before visiting. A Maps listing alone cannot establish authorization.
 
-The [local model and diagnostic rules](docs/diagnostics.md#how-the-repair-guide-works) use measurements to choose from 34 written guides. A symptom can help select an existing finding. It cannot establish a hardware failure. The app never applies a repair automatically.
+The [local model and diagnostic rules](docs/diagnostics.md#how-the-repair-guide-works) use measurements to choose from 34 written guides. A symptom can select a finding or start a separate guided interview. It cannot establish a hardware failure. The app never applies a repair automatically.
 
 ## Troubleshooting guides
 

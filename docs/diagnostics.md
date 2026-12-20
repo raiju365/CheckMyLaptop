@@ -80,6 +80,10 @@ The guide has three local components. None needs a login or a cloud model.
 2. A small [multinomial Naive Bayes classifier](../checkmylaptop/symptoms.py) uses a hand-labelled English and Indonesian vocabulary to rank short symptom descriptions. It checks only the first 500 characters. A low score margin, unknown terms or a missing matching finding can leave the complaint unmatched. The classifier cannot add a finding or bypass urgent priorities. Separate safety wording for possible smoke, swelling or burning directs users to stop testing and seek help.
 3. The [peak detector](../checkmylaptop/anomaly.py) compares each signal with its own recording. It needs at least 15 usable samples and 80% coverage for that signal. The maximum must exceed or equal 90% for total or busiest logical CPU, 95% for GPU, or 10% for DPC or interrupt time. Its distance from the third nearest other value must be at least six median absolute deviations and at least 35 percentage points for CPU or GPU, or 6 for DPC or interrupts. The guide reports the strongest qualifying peak with its timestamp and median. A short peak can be routine.
 
+### When the scan is inconclusive
+
+The desktop [symptom interview](../checkmylaptop/triage.py) works even when no rule fires. An unexpected shutdown opens six follow-up choices covering battery power, charging, heavy use, display loss, restart and uncertainty. Other unmatched descriptions open a symptom menu. Safety alerts and urgent findings take priority. The answers provide conditional advice and never change the scan, export, or send the complaint.
+
 ### Combining findings
 
 - A storage warning can be reinforced by two or more disk event 153 retries in the current boot on that disk. A dirty volume only joins this path when it maps unambiguously to the same disk. Earlier log entries and warnings from other disks stay separate.
